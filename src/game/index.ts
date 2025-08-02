@@ -28,7 +28,7 @@ export default function useGame(userId: string) {
         enemyBoard: game.boardMap.get(enemyId)
       }
     }
-    sendMessage(wsMap.getWs(enemyId), message)
+    sendMessage(wsMap.getWs(myId), message)
   }
 
 

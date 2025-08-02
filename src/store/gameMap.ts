@@ -1,5 +1,5 @@
 import type { BoardData, GameData, gameId, userId } from "../type/game"
-import { randomGameId } from "../utils/generator"
+import { randomGameId, initBoard } from "../utils/generator"
 
 const gameMap = new Map<string, GameData>()
 
@@ -18,12 +18,6 @@ export default function useGameMap() {
     }
     initData.boardMap.set(user1, initBoard())
     initData.boardMap.set(user2, initBoard())
-
-    function initBoard(): BoardData {
-      return Array.from({ length: 10 }, (v1, row) =>
-        Array.from({ length: 10 }, (v2, col) => ({ status: 'unshoot', address: { x: col, y: row } })),
-      )
-    }
 
     gameMap.set(gameId, initData)
     return gameId

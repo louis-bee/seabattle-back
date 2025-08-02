@@ -16,6 +16,7 @@
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "express-ws": "^5.0.2",
+    "lodash": "^4.17.21",
     "typescript": "^5.9.2"
   },
   "devDependencies": {
@@ -23,6 +24,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.3",
     "@types/express-ws": "^3.0.5",
+    "@types/lodash": "^4.17.20",
     "@types/node": "^24.1.0",
     "@types/ws": "^8.18.1",
     "nodemon": "^3.1.10",
