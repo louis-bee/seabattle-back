@@ -18,16 +18,21 @@ export default function useWsMap() {
     if (wsMap.has(id)) {
       return wsMap.get(id)!
     }
-    throw new Error('websocket Not Found')
+    throw new Error(`websocket:${id} Not Found`)
   }
 
   function deleteWs(id: string) {
     return wsMap.delete(id)
   }
 
+  function hasWs(id: string) {
+    return wsMap.has(id)
+  }
+
   return {
     getWs,
     deleteWs,
-    addWs
+    addWs,
+    hasWs
   }
 }

@@ -7,39 +7,22 @@ import WebSocket from 'ws';
 export default function GameWs(app: WsApp) {
   app.ws('/game', function (ws, req) {
 
-    console.log('connect success');
-
     const wsMap = useWsMap()
     const userId = wsMap.addWs(ws)
-
-    const helloMsg = { type: 'info', data: { message: '连接成功' } }
+    console.log(`${userId} connect success`);
+    const helloMsg = { type: 'info', data: { message: '连接成功等待匹配对手...' } }
     ws.send(JSON.stringify(helloMsg));
 
     const game = useGame(userId)
 
-    ws.on('message', handleWsMessage);
-
-    ws.on('close', handleClose);
-
-    function handleWsMessage(data: WebSocket.RawData) {
+    ws.on('message', ((data: WebSocket.RawData) => {
       const message: ReceiveMessage = JSON.parse(data.toString())
-      switch (message.type) {
-        case 'info': {
-          console.log(message.data.message);
-          break
-        }
-        case 'fire': {
-          game.handleWsMessage(message)
-          break
-        }
-      }
-    }
+      game.handleMessage(message)
+    }));
 
-    function handleClose() {
-      console.log(`${userId} close connection`);
+    ws.on('close', () => {
+      console.log(`user:${userId} close connection`);
       game.closeMatch()
-      wsMap.deleteWs(userId)
-    }
-
+    });
   });
 }

@@ -1,7 +1,7 @@
-import type { BoardData, gameData, gameId, userId } from "../type/game"
+import type { BoardData, GameData, gameId, userId } from "../type/game"
 import { randomGameId } from "../utils/generator"
 
-const gameMap = new Map<string, gameData>()
+const gameMap = new Map<string, GameData>()
 
 
 export default function useGameMap() {
@@ -11,9 +11,13 @@ export default function useGameMap() {
     while (gameMap.has(gameId)) {
       gameId = randomGameId()
     }
-    const initData: gameData = new Map()
-    initData.set(user1, initBoard())
-    initData.set(user2, initBoard())
+    const initData: GameData = {
+      status: false,
+      address: undefined,
+      boardMap: new Map()
+    }
+    initData.boardMap.set(user1, initBoard())
+    initData.boardMap.set(user2, initBoard())
 
     function initBoard(): BoardData {
       return Array.from({ length: 10 }, (v1, row) =>
@@ -25,13 +29,21 @@ export default function useGameMap() {
     return gameId
   }
 
-  function getGame(id: gameId) {
-    return gameMap.get(id)
+  function getGame(id: gameId): GameData {
+    if (gameMap.has(id)) {
+      return gameMap.get(id)!
+    }
+    throw new Error(`gameId:${id} Not Fount`)
+  }
+
+  function deleteGame(id: gameId) {
+    return gameMap.delete(id)
   }
 
   return {
     initGame,
-    getGame
+    getGame,
+    deleteGame
   }
 }
 

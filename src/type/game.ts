@@ -12,7 +12,11 @@ export interface Address {
   y: number
 }
 
-export type gameData = Map<userId, BoardData>
+export type GameData = {
+  status: boolean //对方是否已经选择
+  address: Address | undefined //对方选择的方位
+  boardMap: Map<userId, BoardData>
+}
 
 export type userId = string
 

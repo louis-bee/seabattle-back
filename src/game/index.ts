@@ -1,9 +1,9 @@
 import useWsMap from "../store/wsMap";
-import { ReceiveMessage, SendMessage } from "../type/message";
+import { FireReq, FireRes, ReceiveMessage, SendMessage } from "../type/message";
 import useGameMap from "../store/gameMap";
 import matchPlayer from './match'
-import WebSocket from 'ws';
 import sendMessage from "../utils/sendMessage";
+import { Address, GameData, gameId, userId } from "../type/game";
 
 export default function useGame(userId: string) {
 
@@ -12,10 +12,7 @@ export default function useGame(userId: string) {
 
   let gameId: string | undefined = undefined
   const myId = userId
-  const myWs = wsMap.getWs(userId)
-  let enemyId = undefined
-  let enemyWs: WebSocket | undefined = undefined
-
+  let enemyId: string | undefined = undefined
 
   match()
 
@@ -23,33 +20,97 @@ export default function useGame(userId: string) {
     const matchMessage = await matchPlayer(myId)
     gameId = matchMessage.gameId
     enemyId = matchMessage.enemyId
-    enemyWs = wsMap.getWs(enemyId)
     const message: SendMessage = {
       type: 'match',
-      data: gameMap.getGame(gameId)?.get(myId)
+      data: gameMap.getGame(gameId)?.boardMap.get(myId)
     }
-    sendMessage(enemyWs, message)
+    sendMessage(wsMap.getWs(enemyId), message)
   }
 
 
 
+  function handleMessage(message: ReceiveMessage) {
+    // console.log(message);
+    switch (message.type) {
+      case 'info': {
+        console.log(message.data.message);
+        break
+      }
+      case 'fire': {
+        handleFire(message.data)
+        break
+      }
+    }
+  }
 
+  function handleFire(data: FireReq) {
+    if (!gameId || !enemyId) return
+    const game = gameMap.getGame(gameId)
+    const myShotRes = getFireRes(data.address, game, myId, enemyId)
 
-  function handleWsMessage(message: ReceiveMessage) {
-    console.log(message);
+    if (game.status) {
+      //判断对方的炮击结果
+      const address = game.address!
+      const enemyShotRes = getFireRes(address, game, enemyId, myId)
+      //发送我方炮击结果
+      sendMessage(wsMap.getWs(myId), {
+        type: 'fireRes',
+        data: myShotRes
+      })
+      sendMessage(wsMap.getWs(enemyId), {
+        type: 'fire',
+        data: myShotRes
+      })
+      //发送敌方炮击结果
+      sendMessage(wsMap.getWs(myId), {
+        type: 'fire',
+        data: enemyShotRes
+      })
+      sendMessage(wsMap.getWs(enemyId), {
+        type: 'fireRes',
+        data: enemyShotRes
+      })
+      game.address = undefined
+      game.status = false
+    } else {
+      game.address = data.address
+      game.status = true
+    }
+
+  }
+
+  function getFireRes(address: Address, game: GameData, myId: userId, enemyId: userId) {
+    const { x, y } = address
+    //判断结果
+    const enemeyBoard = game.boardMap.get(enemyId)!
+    switch (enemeyBoard[y][x].status) {
+      case 'unshoot': break
+      case 'miss': break
+      case 'goal': break
+      case 'down': break
+    }
+    enemeyBoard[y][x].status = 'goal'
+
+    const res = {
+      newBoard: enemeyBoard,
+      message: "goal"
+    }
+    return res
   }
 
   function closeMatch() {
-    if (enemyWs) {
+    if (enemyId && wsMap.hasWs(enemyId)) {
       const message: SendMessage = {
         type: 'quit',
       }
-      sendMessage(enemyWs, message)
+      sendMessage(wsMap.getWs(enemyId), message)
+      if (gameId) gameMap.deleteGame(gameId)
     }
+    wsMap.deleteWs(myId)
   }
 
   return {
-    handleWsMessage,
+    handleMessage,
     closeMatch
   }
 }
