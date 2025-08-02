@@ -1,37 +1,24 @@
-import express, { Request, Response } from 'express';
+import express from 'express';
 import expressWs from 'express-ws';
 import cors from 'cors';
+import bodyParser from 'body-parser'
+
+import testRouter from './router/test'
+import basicWsRouter from './router/basicWs';
+import gameWsRouter from './router/gameWs';
 
 const app = express();
 app.use(cors());
+app.use(bodyParser.json());
 
-// ✅ 获取包装后的 app（包含 ws 方法）
 const wsApp = expressWs(app).app;
 
-wsApp.get('/', function (req: Request, res: Response) {
-  res.send('Hello World!');
-});
+wsApp.use('/test', testRouter)
 
-// ✅ 使用 wsApp.ws 而不是 app.ws
-wsApp.ws('/basic', function (ws, req) {
-  console.log('connect success');
+basicWsRouter(wsApp);
 
-  ws.send('connect to express server with WebSocket success');
+gameWsRouter(wsApp)
 
-  ws.on('message', function (msg) {
-    console.log(`receive message ${msg}`);
-    ws.send('default response');
-  });
-
-  const timer = setInterval(() => {
-    ws.send(`interval message ${new Date()}`);
-  }, 2000);
-
-  ws.on('close', function () {
-    console.log('close connection');
-    clearInterval(timer);
-  });
-});
 
 const port = 3000;
 wsApp.listen(port, () => {
