@@ -20,9 +20,13 @@ export default function useGame(userId: string) {
     const matchMessage = await matchPlayer(myId)
     gameId = matchMessage.gameId
     enemyId = matchMessage.enemyId
+    const game = gameMap.getGame(gameId)
     const message: SendMessage = {
       type: 'match',
-      data: gameMap.getGame(gameId)?.boardMap.get(myId)
+      data: {
+        myBoard: game.boardMap.get(myId),
+        enemyBoard: game.boardMap.get(enemyId)
+      }
     }
     sendMessage(wsMap.getWs(enemyId), message)
   }
