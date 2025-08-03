@@ -20,7 +20,7 @@ basicWsRouter(wsApp);
 gameWsRouter(wsApp)
 
 
-const port = 3000;
+const port = 3019;
 wsApp.listen(port, () => {
   console.log(`express server listen at http://localhost:${port}`);
 });
