@@ -1,12 +1,12 @@
 import useWsMap from "../store/wsMap";
-import { FireReq, FireRes, ReceiveMessage, SendMessage } from "../type/message";
+import { FireReq, ReceiveMessage, SendMessage } from "../type/message";
 import useGameMap from "../store/gameMap";
-import matchPlayer from './match'
+import { matchPlayer, clearWait } from './match'
 import sendMessage from "../utils/sendMessage";
-import { Address, GameData, gameId, userId } from "../type/game";
+import { Address, GameData, userId } from "../type/game";
 import { shot } from "./fireLogic";
 
-export default function useGame(userId: string) {
+export default function useGame(userId: userId) {
 
   const gameMap = useGameMap()
   const wsMap = useWsMap()
@@ -32,8 +32,6 @@ export default function useGame(userId: string) {
     sendMessage(wsMap.getWs(myId), message)
   }
 
-
-
   function handleMessage(message: ReceiveMessage) {
     // console.log(message);
     switch (message.type) {
@@ -58,7 +56,7 @@ export default function useGame(userId: string) {
       const address = game.address!
       const enemyShotRes = getFireRes(address, game, enemyId, myId)
       //发送我方炮击结果
-      sendMessage(wsMap.getWs(myId), {
+      sendMessage(wsMap.getWs(myId)!, {
         type: 'fireRes',
         data: myShotRes
       })
@@ -107,6 +105,7 @@ export default function useGame(userId: string) {
       if (gameId) gameMap.deleteGame(gameId)
     }
     wsMap.deleteWs(myId)
+    clearWait(myId)
   }
 
   return {
