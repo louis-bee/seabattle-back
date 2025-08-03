@@ -4,6 +4,7 @@ import useGameMap from "../store/gameMap";
 import matchPlayer from './match'
 import sendMessage from "../utils/sendMessage";
 import { Address, GameData, gameId, userId } from "../type/game";
+import { shot } from "./fireLogic";
 
 export default function useGame(userId: string) {
 
@@ -50,10 +51,10 @@ export default function useGame(userId: string) {
   function handleFire(data: FireReq) {
     if (!gameId || !enemyId) return
     const game = gameMap.getGame(gameId)
-    const myShotRes = getFireRes(data.address, game, myId, enemyId)
-
     if (game.status) {
-      //判断对方的炮击结果
+      //我方炮击结果
+      const myShotRes = getFireRes(data.address, game, myId, enemyId)
+      //对方炮击结果
       const address = game.address!
       const enemyShotRes = getFireRes(address, game, enemyId, myId)
       //发送我方炮击结果
@@ -85,21 +86,16 @@ export default function useGame(userId: string) {
 
   function getFireRes(address: Address, game: GameData, myId: userId, enemyId: userId) {
     const { x, y } = address
-    //判断结果
-    const enemeyBoard = game.boardMap.get(enemyId)!
-    switch (enemeyBoard[y][x].status) {
-      case 'unshoot': break
-      case 'miss': break
-      case 'goal': break
-      case 'down': break
-    }
-    enemeyBoard[y][x].status = 'goal'
 
-    const res = {
+    const enemeyBoard = game.boardMap.get(enemyId)!
+    //判断结果 TODO 1
+    const shotRes = shot(enemeyBoard, y, x)
+
+    const resMsg = {
       newBoard: enemeyBoard,
-      message: "goal"
+      message: shotRes
     }
-    return res
+    return resMsg
   }
 
   function closeMatch() {

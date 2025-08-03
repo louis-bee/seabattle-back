@@ -1,5 +1,6 @@
 import type { BoardData, GameData, gameId, userId } from "../type/game"
-import { randomGameId, initBoard } from "../utils/generator"
+import { randomGameId } from "../utils/generator"
+import { initBoard } from '../game/placeLogic'
 
 const gameMap = new Map<string, GameData>()
 
