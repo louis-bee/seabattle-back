@@ -1,5 +1,6 @@
 import { Board, BoardData } from "../type/game";
 import { SIZE } from "./chessConfig";
+import _ from 'lodash'
 
 export type ShotRes = 'miss' | 'repeat' | 'goal' | 'dead'
 
@@ -17,7 +18,7 @@ export function shot(boardData: BoardData, y: number, x: number) {
       board[y][x].status = 'goal'
       if (isDead(board, y, x, 'none')) {  //2.2.1 击沉
         updateDead(board, y, x)
-        boardData.aliveNum -= 1 //剩余船只数量-1
+        updateAliveNum(boardData, y, x)
         return 'dead'
       } else {                            //2.2.3 正常击中
         return 'goal'
@@ -25,6 +26,29 @@ export function shot(boardData: BoardData, y: number, x: number) {
     }
   }
 
+}
+
+function updateAliveNum(boardData: BoardData, y: number, x: number) {
+  const aliveObj = boardData.aliveNum
+  switch (boardData.board[y][x].hasBoat) {
+    case 1: {
+      aliveObj.one -= 1
+      break
+    }
+    case 2: {
+      aliveObj.two -= 1
+      break
+    }
+    case 3: {
+      aliveObj.three -= 1
+      break
+    }
+    case 4: {
+      aliveObj.four -= 1
+      break
+    }
+  }
+  aliveObj.total = aliveObj.one + aliveObj.two + aliveObj.three + aliveObj.four
 }
 
 export type Direction = 'none' | 'up' | 'down' | 'left' | 'right'

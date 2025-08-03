@@ -18,7 +18,13 @@ export function initBoard(): BoardData {
 
   return {
     board,
-    aliveNum: 10
+    aliveNum: {
+      total: 10,
+      four: 1,
+      three: 2,
+      two: 3,
+      one: 4,
+    }
   }
 
   function randomPlace(length: BoatLength) {

@@ -22,7 +22,15 @@ export type GameData = {
 
 export interface BoardData {
   board: Board
-  aliveNum: number
+  aliveNum: AliveNum
+}
+
+export interface AliveNum {
+  total: number,
+  four: number,
+  three: number,
+  two: number,
+  one: number
 }
 
 export type userId = string
