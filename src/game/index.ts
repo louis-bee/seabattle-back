@@ -1,12 +1,12 @@
 import useWsMap from "../store/wsMap";
-import { FireReq, ReceiveMessage, SendMessage } from "../type/message";
+import { FireReq, ReceiveMessage, SendMessage, EndGameData } from "../type/message";
 import useGameMap from "../store/gameMap";
 import { matchPlayer, clearWait } from './match'
 import sendMessage from "../utils/sendMessage";
 import { Address, GameData, userId } from "../type/game";
 import { shot } from "./fireLogic";
 
-export default function useGame(userId: userId) {
+export default function useGame(userId: userId, userName: string) {
 
   const gameMap = useGameMap()
   const wsMap = useWsMap()
@@ -18,13 +18,14 @@ export default function useGame(userId: userId) {
   match()
 
   async function match() {
-    const matchMessage = await matchPlayer(myId)
+    const matchMessage = await matchPlayer(myId, userName)
     gameId = matchMessage.gameId
     enemyId = matchMessage.enemyId
     const game = gameMap.getGame(gameId)
     const message: SendMessage = {
       type: 'match',
       data: {
+        enemyName: matchMessage.enemyName,
         myBoard: game.boardMap.get(myId),
         enemyBoard: game.boardMap.get(enemyId)
       }
@@ -73,6 +74,23 @@ export default function useGame(userId: userId) {
         type: 'fireRes',
         data: enemyShotRes
       })
+
+      const endRes = isEndGame(enemyShotRes.newBoard.aliveNum.total, myShotRes.newBoard.aliveNum.total)
+      if (endRes) {
+        sendMessage(wsMap.getWs(myId), {
+          type: 'endGame',
+          data: {
+            message: endRes.myEnd
+          } as EndGameData
+        })
+        sendMessage(wsMap.getWs(enemyId), {
+          type: 'endGame',
+          data: {
+            message: endRes.enemeyEnd
+          } as EndGameData
+        })
+      }
+
       game.address = undefined
       game.status = false
     } else {
@@ -112,4 +130,22 @@ export default function useGame(userId: userId) {
     handleMessage,
     closeMatch
   }
+}
+
+function isEndGame(myAlive: number, enemeyAlive: number) {
+  const lose = myAlive === 0
+  const win = enemeyAlive === 0
+  if (lose && win) return {
+    myEnd: 'fair',
+    enemeyEnd: 'fair'
+  }
+  if (lose) return {
+    myEnd: 'lose',
+    enemeyEnd: 'win'
+  }
+  if (win) return {
+    myEnd: 'win',
+    enemeyEnd: 'lose'
+  }
+  else return false
 }

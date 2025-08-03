@@ -6,8 +6,12 @@ export interface ReceiveMessage {
 }
 
 export interface SendMessage {
-  type: 'match' | 'fireRes' | 'fire' | 'quit' | 'info'
+  type: 'match' | 'fireRes' | 'fire' | 'quit' | 'info' | 'endGame'
   data?: any
+}
+
+export interface EndGameData {
+  message: 'fair' | 'win' | 'lose'
 }
 
 export interface FireRes {
