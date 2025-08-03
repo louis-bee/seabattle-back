@@ -88,7 +88,7 @@ export default function useGame(userId: string) {
     const { x, y } = address
 
     const enemeyBoard = game.boardMap.get(enemyId)!
-    //判断结果 TODO 1
+
     const shotRes = shot(enemeyBoard, y, x)
 
     const resMsg = {

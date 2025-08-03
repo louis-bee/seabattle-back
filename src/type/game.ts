@@ -1,4 +1,4 @@
-export type BoardData = BoardRow[]
+export type Board = BoardRow[]
 
 export type BoardRow = CellData[]
 
@@ -18,6 +18,11 @@ export type GameData = {
   status: boolean //对方是否已经选择
   address: Address | undefined //对方选择的方位
   boardMap: Map<userId, BoardData>
+}
+
+export interface BoardData {
+  board: Board
+  aliveNum: number
 }
 
 export type userId = string

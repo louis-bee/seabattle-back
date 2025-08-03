@@ -1,4 +1,4 @@
-import { BoardData, Address } from "./game"
+import { Board, Address } from "./game"
 
 export interface ReceiveMessage {
   type: 'fire' | 'quit' | 'info'
@@ -11,7 +11,7 @@ export interface SendMessage {
 }
 
 export interface FireRes {
-  newBoard: BoardData
+  newBoard: Board
   message: string
 }
 

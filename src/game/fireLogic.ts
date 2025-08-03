@@ -1,9 +1,11 @@
-import { BoardData } from "../type/game";
+import { Board, BoardData } from "../type/game";
 import { SIZE } from "./chessConfig";
 
 export type ShotRes = 'miss' | 'repeat' | 'goal' | 'dead'
 
-export function shot(board: BoardData, y: number, x: number) {
+export function shot(boardData: BoardData, y: number, x: number) {
+
+  const board = boardData.board
 
   if (board[y][x].status !== 'unshoot') { //1 重复的情况（兜底）
     return 'repeat'
@@ -15,7 +17,7 @@ export function shot(board: BoardData, y: number, x: number) {
       board[y][x].status = 'goal'
       if (isDead(board, y, x, 'none')) {  //2.2.1 击沉
         updateDead(board, y, x)
-        //num -= 1 //剩余船只数量-1
+        boardData.aliveNum -= 1 //剩余船只数量-1
         return 'dead'
       } else {                            //2.2.3 正常击中
         return 'goal'
@@ -28,7 +30,7 @@ export function shot(board: BoardData, y: number, x: number) {
 export type Direction = 'none' | 'up' | 'down' | 'left' | 'right'
 
 // 递归：从炮击点向四个方向搜索，返回每个方向是否还有未击中的非空格子
-export function isDead(board: BoardData, y: number, x: number, direct: Direction) {
+export function isDead(board: Board, y: number, x: number, direct: Direction) {
   if (!board[y][x].hasBoat)   //1.没船 true
     return true
   if (board[y][x].hasBoat && board[y][x].status === 'unshoot') { //2.1.有船>未炮击  false
@@ -76,7 +78,7 @@ export function isDead(board: BoardData, y: number, x: number, direct: Direction
 }
 
 //将status从击中改为击沉
-export function updateDead(board: BoardData, y: number, x: number) {
+export function updateDead(board: Board, y: number, x: number) {
   board[y][x].status = 'down';
 
   // 上

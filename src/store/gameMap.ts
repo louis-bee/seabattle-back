@@ -1,4 +1,4 @@
-import type { BoardData, GameData, gameId, userId } from "../type/game"
+import type { Board, GameData, gameId, userId } from "../type/game"
 import { randomGameId } from "../utils/generator"
 import { initBoard } from '../game/placeLogic'
 

@@ -1,11 +1,11 @@
 import { randomInt } from "../utils/generator"
-import type { BoardData, BoatLength } from "../type/game"
+import type { Board, BoardData, BoatLength } from "../type/game"
 import _ from 'lodash'
 import { SIZE } from "./chessConfig"
 
 export function initBoard(): BoardData {
 
-  let board: BoardData = Array.from({ length: SIZE }, (v1, row) =>
+  let board: Board = Array.from({ length: SIZE }, (v1, row) =>
     Array.from({ length: SIZE }, (v2, col) => ({ status: 'unshoot', address: { x: col, y: row }, hasBoat: 0 })),
   )
 
@@ -16,7 +16,10 @@ export function initBoard(): BoardData {
     }
   }
 
-  return board
+  return {
+    board,
+    aliveNum: 10
+  }
 
   function randomPlace(length: BoatLength) {
     while (true) {
@@ -61,7 +64,7 @@ export function initBoard(): BoardData {
 }
 
 
-export function isEmpty(board: BoardData, y: number, x: number) {
+export function isEmpty(board: Board, y: number, x: number) {
   // 左上
   if (x > 0 && y > 0 && board[y - 1][x - 1].hasBoat !== 0) return false;
   // 左
