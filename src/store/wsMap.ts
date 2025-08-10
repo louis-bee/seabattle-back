@@ -1,17 +1,12 @@
 import WebSocket from 'ws';
-import { randomUserId } from '../utils/generator';
+import { userId } from '../type/game';
 
 const wsMap = new Map<string, WebSocket>()
 
 export default function useWsMap() {
 
-  function addWs(ws: WebSocket) {
-    let userId = randomUserId()
-    while (wsMap.has(userId)) {
-      userId = randomUserId()
-    }
+  function addWs(userId: userId, ws: WebSocket) {
     wsMap.set(userId, ws)
-    return userId
   }
 
   function getWs(id: string): WebSocket {

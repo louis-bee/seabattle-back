@@ -1,5 +1,5 @@
-import { Board, BoardData } from "../type/game";
-import { SIZE } from "./chessConfig";
+import { Board, BoardData } from "../../type/game";
+import { SIZE } from "../../config/chessConfig";
 import _ from 'lodash'
 
 export type ShotRes = 'miss' | 'repeat' | 'goal' | 'dead'

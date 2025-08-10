@@ -1,9 +1,20 @@
-import type { Board, GameData, gameId, userId } from "../type/game"
+import type { GameStatus, BoardData, GameData, gameId, userId, Address } from "../type/game"
 import { randomGameId } from "../utils/generator"
-import { initBoard } from '../game/placeLogic'
+import { errorMap } from "../config/errorType"
+
+interface PlaaceBoardData {
+  gameId: gameId,
+  userId: userId,
+  boardData: BoardData
+}
+
+interface SetAddressParams {
+  gameId: gameId,
+  userId: userId,
+  address: Address
+}
 
 const gameMap = new Map<string, GameData>()
-
 
 export default function useGameMap() {
 
@@ -13,13 +24,11 @@ export default function useGameMap() {
       gameId = randomGameId()
     }
     const initData: GameData = {
-      status: false,
+      status: 'placing',
+      shotfrom: undefined,
       address: undefined,
       boardMap: new Map()
     }
-    initData.boardMap.set(user1, initBoard())
-    initData.boardMap.set(user2, initBoard())
-
     gameMap.set(gameId, initData)
     return gameId
   }
@@ -35,10 +44,87 @@ export default function useGameMap() {
     return gameMap.delete(id)
   }
 
+  function findGame(userId: userId) {
+    for (const gameKey of gameMap.keys()) {
+      for (const userKey of gameMap.get(gameKey)!.boardMap.keys()) {
+        if (userKey === userId) {
+          return {
+            isExist: true,
+            status: gameMap.get(gameKey)!.status,
+            gameId: gameKey
+          }
+        }
+      }
+    }
+  }
+
+  function placeBoard(params: PlaaceBoardData) {
+    const { gameId, userId, boardData } = params
+    getGame(gameId).boardMap.set(userId, boardData)
+  }
+
+  function getStatus(gameId: gameId) {
+    return getGame(gameId).status
+  }
+
+  function setStatus(gameId: gameId, status: GameStatus) {
+    gameMap.get(gameId)!.status = status
+  }
+
+  function getEnemyId(gameId: gameId, userId: userId) {
+    const userList = getGame(gameId).boardMap.keys()
+    const first = userList.next().value
+    const second = userList.next().value
+    if (!first || !second) {
+      console.error('error', errorMap['获取对方id失败'], '/gameId: ', gameId, '/userId:', userId, '/first:', first, '/second', second);
+    }
+    return userId === first ? userList.next().value : first
+  }
+
+  function getBoardData(gameId: gameId, userId: userId) {
+    const boardData = gameMap.get(gameId)?.boardMap.get(userId)
+    if (boardData) return boardData
+    else console.error('error', errorMap['获取棋盘失败'], '/gameId: ', gameId, '/userId:', userId);
+  }
+
+  function checkPlaceStatus(gameId: gameId, userId: userId) {
+    const boardMap = getGame(gameId).boardMap
+    return boardMap.get(userId)
+  }
+
+  function setFireAddress(params: SetAddressParams) {
+    const { gameId, address, userId } = params
+    const gameData = getGame(gameId)
+    gameData.address = address
+    gameData.shotfrom = userId
+    gameData.status = 'fired'
+  }
+
+  function getFireAddress(gameId: gameId) {
+    return getGame(gameId).address
+  }
+
+  function resetFireAddress(gameId: gameId) {
+    const gameData = getGame(gameId)
+    gameData.address = undefined
+    gameData.shotfrom = undefined
+    gameData.status = 'firing'
+  }
+
   return {
     initGame,
     getGame,
-    deleteGame
+    deleteGame,
+    placeBoard,
+    findGame,
+    getStatus,
+    setStatus,
+    getEnemyId,
+    getBoardData,
+    checkPlaceStatus,
+    setFireAddress,
+    getFireAddress,
+    resetFireAddress
   }
 }
 

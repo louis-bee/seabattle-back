@@ -1,12 +1,17 @@
-import { Board, Address } from "./game"
+import type { Board, Address, userId, gameId } from "./game"
 
 export interface ReceiveMessage {
-  type: 'fire' | 'quit' | 'info'
+  type: string
   data?: any
 }
 
+export interface InitGameMessageData {
+  gameId: gameId,
+  userId: userId,
+}
+
 export interface SendMessage {
-  type: 'match' | 'fireRes' | 'fire' | 'quit' | 'info' | 'endGame'
+  type: string
   data?: any
 }
 

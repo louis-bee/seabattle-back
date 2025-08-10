@@ -14,9 +14,12 @@ export interface Address {
   y: number
 }
 
+export type GameStatus = 'placing' | 'placed' | 'firing' | 'fired'
+
 export type GameData = {
-  status: boolean //对方是否已经选择
-  address: Address | undefined //对方选择的方位
+  status: GameStatus //状态  对方是否已经选择
+  shotfrom: userId | undefined, //暂存是谁开的跑
+  address: Address | undefined //暂存对方选择的方位
   boardMap: Map<userId, BoardData>
 }
 

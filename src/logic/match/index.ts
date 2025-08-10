@@ -1,0 +1,111 @@
+import type { UserInfo } from "../../type/user";
+import sendMessage from "../../utils/sendMessage";
+import useGameMap from '../../store/gameMap'
+import { useUserInfo } from "../../store/userInfo";
+import eventBus from "../../utils/eventBus";
+import { removeInfo } from "../../utils/removeInfo";
+
+export interface MatchMessage {
+  type: 'match:init' | 'match:'
+  data?: any
+}
+
+let waitList: UserInfo | null
+
+export function useMatch(userInfo: UserInfo) {
+  const { userId, userName } = userInfo
+
+  function handleMessage(message: MatchMessage) {
+    switch (message.type) {
+      case 'match:init': {
+        init()
+        break
+      }
+      // case 'match:': {
+      //   break
+      // }
+    }
+  }
+
+  function init() {
+    const gameMap = useGameMap()
+    //1 是否在对局中
+    const gameRes = gameMap.findGame(userId)
+    if (gameRes) {
+      // 1.1 在对局中 判断游戏阶段
+      const { gameId, status: gameStatus } = gameRes
+      const enemyId = gameMap.getEnemyId(gameId, userId)!
+      const enemyInfo = useUserInfo().getUser(enemyId)!
+
+      eventBus.emit(`match-success-${userId}`, gameId)
+      sendMessage(enemyId, { type: 'match:info', data: { message: '对方重连' } })
+
+      if (gameStatus.startsWith('plac')) {
+        // 1.1.1 摆放中 判断是否摆放完成
+        if (gameStatus === 'placing') {
+          // 1.1.1.1 双方均未摆放 => 通知双方
+          sendMessage(userId, { type: 'match:reconnect-placing', data: { message: '重连成功，请重新摆放棋盘', enemyInfo } })
+        } else {
+          // 1.1.1.2有一方摆放完成，先判断是不是自己摆完了
+          const myBoardData = gameMap.checkPlaceStatus(gameId, userId)
+          if (myBoardData) {
+            // 1.1.1.2.1 自己摆完了 => 把棋盘发回给自己
+            sendMessage(userId, { type: 'match:reconnect-placed', data: { message: '重连成功，请等待对手摆放', myBoardData, enemyInfo } })
+          } else {
+            // 1.1.1.2.2 对方摆完了 => 通知自己继续摆放
+            sendMessage(userId, { type: 'match:reconnect-placing', data: { message: '重连成功，请重新摆放棋盘', enemyInfo } })
+          }
+        }
+      } else {
+        //1.1.2 游戏中 判断开火状态，获取对局信息，发送游戏数据，通知对方玩家
+        const myBoard = gameMap.getBoardData(gameId, userId)!
+        const enemyBoard = gameMap.getBoardData(gameId, enemyId)!
+        const invisibleEnemeyBoard = removeInfo(enemyBoard) //敌方棋盘数据脱敏
+        const boardData = {
+          myBoard,
+          enemyBoard: invisibleEnemeyBoard
+        }
+        if (gameStatus === 'firing') {
+          //1.1.2.1 双方都未开火 => 返回棋盘信息，并通知对方
+          sendMessage(userId, { type: 'match:reconnect-firing', data: { message: '重连成功，继续战斗', enemyInfo, boardData } })
+        } else {
+          //1.1.2.2 有一方开火了 判断是谁开火了
+          const shotfrom = gameMap.getGame(gameId).shotfrom!
+          if (shotfrom === userId) {
+            //1.1.2.2.1 我方已经开火
+            sendMessage(userId, { type: 'match:reconnect-fired', data: { message: '重连成功，等待对方开火', enemyInfo, boardData } })
+          } else {
+            //1.1.2.2.2 对方已经开火
+            sendMessage(userId, { type: 'match:reconnect-firing', data: { message: '重连成功，继续战斗', enemyInfo, boardData } })
+          }
+        }
+      }
+    } else {
+      //1.2 不在对局中 判端是否waitlist是否有玩家且id不同
+      if (waitList) {
+        //1.2.1 有玩家在等待 构建新对局，通知双方玩家准备开始摆放
+        const gameId = gameMap.initGame(userId, waitList.userId)
+        sendMessage(userId, { type: 'match:success', data: { message: '匹配成功', enemyInfo: waitList, gameId } })
+        sendMessage(waitList.userId, { type: 'match:success', data: { message: '匹配成功', enemyInfo: userInfo, gameId } })
+        eventBus.emit(`match-success-${userId}`, gameId)
+        eventBus.emit(`match-success-${waitList.userId}`, gameId)
+        waitList = null
+      } else {
+        //1.2.2 没有玩家在等待 加入waitlist，通知玩家等待
+        waitList = userInfo
+        sendMessage(userId, { type: 'match:wait', data: { message: '等待匹配对手' } })
+      }
+    }
+  }
+
+  function cancelWait() {
+    if (waitList?.userId === userId) {
+      waitList = null
+    }
+  }
+
+  return {
+    handleMessage,
+    cancelWait
+  }
+}

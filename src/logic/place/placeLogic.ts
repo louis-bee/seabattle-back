@@ -1,7 +1,7 @@
-import { randomInt } from "../utils/generator"
-import type { Board, BoardData, BoatLength } from "../type/game"
+import { randomInt } from "../../utils/generator"
+import type { Board, BoardData, BoatLength } from "../../type/game"
 import _ from 'lodash'
-import { SIZE } from "./chessConfig"
+import { SIZE } from "../../config/chessConfig"
 
 export function initBoard(): BoardData {
 
