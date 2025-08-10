@@ -6,8 +6,15 @@ const userInfo = new Map<userId, UserInfo>()
 
 export function useUserInfo() {
 
-  function addUser(id: userId, info: UserInfo) {
-    userInfo.set(id, info)
+  function addUser(userId: userId, userName: string) {
+    const info = {
+      userId,
+      userName
+    }
+    if (!userInfo.has(userId) || userName !== '') {
+      userInfo.set(userId, info)
+    }
+    return getUser(userId)!
   }
 
   function getUser(id: userId) {

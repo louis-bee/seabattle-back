@@ -4,6 +4,7 @@ import useGameMap from '../../store/gameMap'
 import { useUserInfo } from "../../store/userInfo";
 import eventBus from "../../utils/eventBus";
 import { removeInfo } from "../../utils/removeInfo";
+import { userId } from "../../type/game";
 
 export interface MatchMessage {
   type: 'match:init' | 'match:'
@@ -12,8 +13,9 @@ export interface MatchMessage {
 
 let waitList: UserInfo | null
 
-export function useMatch(userInfo: UserInfo) {
-  const { userId, userName } = userInfo
+export function useMatch(userId: userId) {
+
+  const userInfo = useUserInfo().getUser(userId)!
 
   function handleMessage(message: MatchMessage) {
     switch (message.type) {

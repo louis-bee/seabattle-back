@@ -27,15 +27,12 @@ export function controller() {
   const userMap = useUserInfo()
 
   function handleConnect(ws: WebSocket, req: Request) {
-    const { userName, userId } = req.query
-    userInfo = {
-      userId: userId as string,
-      userName: userName as string,
-    }
-    wsMap.addWs(userInfo.userId, ws)
-    userMap.addUser(userInfo.userId, userInfo)
+    const userId = req.query.userId as string
+    const userName = req.query.userName as string || ''
+    wsMap.addWs(userId, ws)
+    userInfo = userMap.addUser(userId, userName)
 
-    matchLogic = useMatch(userInfo)
+    matchLogic = useMatch(userId)
     eventBus.once(`match-succuss-${userInfo.userId}`, (_gameId: gameId) => {
       gameId = _gameId
       placeLogic = usePlace(gameId)
@@ -43,7 +40,7 @@ export function controller() {
     })
 
     console.log(`${userInfo.userId} connect success`);
-    sendMessage(userInfo.userId, { type: 'info', data: { message: '连接成功' } })
+    sendMessage(userInfo.userId, { type: 'connect:success', data: { message: '连接成功' } })
   }
 
   function handleMessage(message: ReceiveMessage) {
