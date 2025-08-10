@@ -1,12 +1,12 @@
-import type { Board, gameId, userId } from "../../type/game";
+import type { gameId, PlaceBoard, userId } from "../../type/game";
 import useGameMap from "../../store/gameMap";
 import { ReceiveMessage } from "../../type/message";
 import { removeInfo } from "../../utils/removeInfo";
 import sendMessage from "../../utils/sendMessage";
-import { initBoard } from "./placeLogic";
+import { initBoard, placeToBoard } from "./placeLogic";
 
 interface PlaceFinishData {
-  board: Board
+  board: PlaceBoard
 }
 
 type PlaceInstance = ReturnType<typeof createPlaceInstance>
@@ -41,8 +41,9 @@ function createPlaceInstance(gameId: gameId) {
   function handleFinish(data: PlaceFinishData, userId: userId) {
     const gameMap = useGameMap()
     // TODO 校验是否合规
+    const board = placeToBoard(data.board)
     const boardData = {
-      board: data.board,
+      board,
       aliveNum: {
         total: 10,
         one: 4,
@@ -51,7 +52,8 @@ function createPlaceInstance(gameId: gameId) {
         four: 1
       }
     }
-    gameMap.placeBoard({ gameId, userId, boardData })
+    const repeatPlace = gameMap.placeBoard({ gameId, userId, boardData })
+    if (repeatPlace) return
     if (gameMap.getStatus(gameId) === 'placed') {
       const enemyId = gameMap.getEnemyId(gameId, userId)!
       const enemyBoard = gameMap.getBoardData(gameId, enemyId)!

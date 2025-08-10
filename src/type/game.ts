@@ -8,6 +8,21 @@ export interface CellData {
   hasBoat: 0 | BoatLength
 }
 
+export interface PlaceBoardData {
+  board: PlaceBoard,
+  boatNum: AliveNum
+}
+
+export type PlaceBoard = PlaceCell[][]
+
+export type PlaceCellStatus = 'empty' | 'near' | 'occupy' | 'hover' | 'hovernear' | 'hoverintersect'
+
+export interface PlaceCell {
+  address: Address
+  status: PlaceCellStatus
+  hasBoat: 0 | BoatLength
+}
+
 export type BoatLength = 1 | 2 | 3 | 4
 export interface Address {
   x: number

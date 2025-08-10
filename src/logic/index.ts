@@ -32,12 +32,14 @@ export function controller() {
     wsMap.addWs(userId, ws)
     userInfo = userMap.addUser(userId, userName)
 
-    matchLogic = useMatch(userId)
-    eventBus.once(`match-succuss-${userInfo.userId}`, (_gameId: gameId) => {
+    eventBus.on(`match-success-${userInfo.userId}`, (_gameId: gameId) => {
       gameId = _gameId
       placeLogic = usePlace(gameId)
       gameLogic = useGame(gameId)
+      eventBus.removeAllListeners(`match-success-${userInfo.userId}`)
     })
+
+    matchLogic = useMatch(userId)
 
     console.log(`${userInfo.userId} connect success`);
     sendMessage(userInfo.userId, { type: 'connect:success', data: { message: '连接成功' } })

@@ -69,7 +69,9 @@ export default function useGameMap() {
 
   function placeBoard(params: PlaaceBoardData) {
     const { gameId, userId, boardData } = params
+    if (getBoardData(gameId, userId)?.board) return true
     getGame(gameId).boardMap.set(userId, boardData)
+    return false
   }
 
   function getStatus(gameId: gameId) {

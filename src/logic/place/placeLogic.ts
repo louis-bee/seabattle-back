@@ -1,9 +1,9 @@
 import { randomInt } from "../../utils/generator"
-import type { Board, BoardData, BoatLength } from "../../type/game"
-import _ from 'lodash'
+import type { Board, BoatLength, PlaceBoard, PlaceBoardData } from "../../type/game"
+import _, { cloneDeep } from 'lodash'
 import { SIZE } from "../../config/chessConfig"
 
-export function initBoard(): BoardData {
+export function initBoard(): PlaceBoardData {
 
   let board: Board = Array.from({ length: SIZE }, (v1, row) =>
     Array.from({ length: SIZE }, (v2, col) => ({ status: 'unshoot', address: { x: col, y: row }, hasBoat: 0 })),
@@ -16,14 +16,16 @@ export function initBoard(): BoardData {
     }
   }
 
+  const placeBoard = boardToPlace(board)
+
   return {
-    board,
-    aliveNum: {
-      total: 10,
-      four: 1,
-      three: 2,
-      two: 3,
-      one: 4,
+    board: placeBoard,
+    boatNum: {
+      total: 0,
+      four: 0,
+      three: 0,
+      two: 0,
+      one: 0,
     }
   }
 
@@ -88,4 +90,25 @@ export function isEmpty(board: Board, y: number, x: number) {
   // 上
   if (y > 0 && board[y - 1][x].hasBoat !== 0) return false;
   return true;
+}
+
+
+export function placeToBoard(placeBoard: PlaceBoard): Board {
+  const board = cloneDeep(placeBoard) as unknown as Board
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      board[y][x].status = 'unshoot'
+    }
+  }
+  return board
+}
+
+export function boardToPlace(board: Board): PlaceBoard {
+  const placeBoard = cloneDeep(board) as unknown as PlaceBoard
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      if (placeBoard[y][x].hasBoat) placeBoard[y][x].status = 'occupy'
+    }
+  }
+  return placeBoard
 }

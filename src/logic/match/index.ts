@@ -6,6 +6,7 @@ import { useUserInfo } from "../../store/userInfo";
 import eventBus from "../../utils/eventBus";
 import { removeInfo } from "../../utils/removeInfo";
 import { userId } from "../../type/game";
+import { boardToPlace } from "../place/placeLogic";
 
 export interface MatchMessage {
   type: 'match:match' | 'match:'
@@ -44,6 +45,15 @@ export function useMatch(userId: userId) {
           const myBoardData = gameMap.checkPlaceStatus(gameId, userId)
           if (myBoardData) {
             // 1.1.1.2.1 自己摆完了 => 把棋盘发回给自己
+            const placeBoardData = {
+              boatNum: {
+                total: 0,
+                one: 0,
+                two: 0,
+                three: 0,
+              },
+              board: boardToPlace(myBoardData.board)
+            }
             sendMessage(userId, { type: 'match:reconnect-placed', data: { message: '重连成功，请等待对手摆放', myBoardData, enemyInfo } })
           } else {
             // 1.1.1.2.2 对方摆完了 => 通知自己继续摆放
@@ -74,6 +84,8 @@ export function useMatch(userId: userId) {
           }
         }
       }
+    } else {
+      sendMessage(userId, { type: 'match:reconnect-unmatch', data: { message: '无对局，返回主页面' } })
     }
   }
 
