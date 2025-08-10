@@ -44,7 +44,7 @@ export function createGameInstance(gameId: gameId) {
       const invisibleEnemyBoardData = removeInfo(enemeyBoardData)
       //发送炮击结果
       sendMessage(userId, {
-        type: 'fireRes',
+        type: 'battle:fire-result',
         data: {
           myShotRes: {
             message: myShotResState,
@@ -57,7 +57,7 @@ export function createGameInstance(gameId: gameId) {
         }
       })
       sendMessage(enemyId, {
-        type: 'fireRes',
+        type: 'battle:fire-result',
         data: {
           myShotRes: {
             message: enemyShotResState,
@@ -73,13 +73,13 @@ export function createGameInstance(gameId: gameId) {
       const endRes = isEndGame(myBoardData.aliveNum.total, enemeyBoardData.aliveNum.total)
       if (endRes) {
         sendMessage(userId, {
-          type: 'endGame',
+          type: 'battle:endGame',
           data: {
             message: endRes.myEnd
           } as EndGameData
         })
         sendMessage(enemyId, {
-          type: 'endGame',
+          type: 'battle:endGame',
           data: {
             message: endRes.enemeyEnd
           } as EndGameData

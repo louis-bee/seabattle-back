@@ -46,7 +46,7 @@ export function controller() {
   function handleMessage(message: ReceiveMessage) {
     const type = message.type as string
     switch (true) {
-      case type === 'info': {
+      case type.startsWith('info'): {
         console.log(message.data.message);
         break
       }
@@ -83,7 +83,7 @@ export function controller() {
         userMap.deleteUser(enemyId)
       }
       // 1.1.2 对手没掉线 => 通知对手
-      sendMessage(enemyId, { type: 'close:info', data: { message: '对手掉线了' } })
+      sendMessage(enemyId, { type: 'info:close', data: { message: '对手掉线了' } })
     } else {
       // 1.2 还在匹配中 => 清除自己的信息
       wsMap.deleteWs(userInfo.userId)

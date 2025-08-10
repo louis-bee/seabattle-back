@@ -1,6 +1,6 @@
 import type { WsApp } from "../type/websocket";
-import { ReceiveMessage } from "../type/message";
-import WebSocket from 'ws';
+import type { ReceiveMessage } from "../type/message";
+import type WebSocket from 'ws';
 import { controller } from "../logic";
 
 export default function GameWs(app: WsApp) {
