@@ -8,7 +8,7 @@ import { removeInfo } from "../../utils/removeInfo";
 import { userId } from "../../type/game";
 
 export interface MatchMessage {
-  type: 'match:init' | 'match:'
+  type: 'match:match' | 'match:'
   data?: any
 }
 
@@ -18,20 +18,10 @@ export function useMatch(userId: userId) {
 
   let userInfo = useUserInfo().getUser(userId)!
 
-  function handleMessage(message: MatchMessage) {
-    switch (message.type) {
-      case 'match:init': {
-        init(message.data)
-        break
-      }
-      // case 'match:': {
-      //   break
-      // }
-    }
-  }
+  //在这里判断是否在对局中
+  init()
 
-  function init(data: ReceiveMessage['data']) {
-    userInfo = useUserInfo().addUser(userId, data.userName)
+  function init() {
     const gameMap = useGameMap()
     //1 是否在对局中
     const gameRes = gameMap.findGame(userId)
@@ -84,22 +74,37 @@ export function useMatch(userId: userId) {
           }
         }
       }
-    } else {
-      //1.2 不在对局中 判端是否waitlist是否有玩家且id不同 //TODO: 可能eventBus没清理有问题
-      if (waitList && waitList.userId !== userId) {
-        //1.2.1 有玩家在等待且不是自己 构建新对局，通知双方玩家准备开始摆放
-        const gameId = gameMap.initGame(userId, waitList.userId)
-        sendMessage(userId, { type: 'match:success', data: { message: '匹配成功', enemyInfo: waitList, gameId } })
-        sendMessage(waitList.userId, { type: 'match:success', data: { message: '匹配成功', enemyInfo: userInfo, gameId } })
-        eventBus.emit(`match-success-${userId}`, gameId)
-        eventBus.emit(`match-success-${waitList.userId}`, gameId)
-        waitList = null
-      } else {
-        //1.2.2 没有玩家在等待 加入waitlist，通知玩家等待
-        waitList = userInfo
-        sendMessage(userId, { type: 'match:wait', data: { message: '等待匹配对手' } })
+    }
+  }
 
+  function handleMessage(message: MatchMessage) {
+    switch (message.type) {
+      case 'match:match': {
+        match(message.data)
+        break
       }
+      // case 'match:': {
+      //   break
+      // }
+    }
+  }
+
+  function match(data: ReceiveMessage['data']) {
+    const gameMap = useGameMap()
+    userInfo = useUserInfo().addUser(userId, data.userName)
+    //1.2 不在对局中 判端是否waitlist是否有玩家且id不同 //TODO: 可能eventBus没清理有问题
+    if (waitList && waitList.userId !== userId) {
+      //1.2.1 有玩家在等待且不是自己 构建新对局，通知双方玩家准备开始摆放
+      const gameId = gameMap.initGame(userId, waitList.userId)
+      sendMessage(userId, { type: 'match:success', data: { message: '匹配成功', enemyInfo: waitList, gameId } })
+      sendMessage(waitList.userId, { type: 'match:success', data: { message: '匹配成功', enemyInfo: userInfo, gameId } })
+      eventBus.emit(`match-success-${userId}`, gameId)
+      eventBus.emit(`match-success-${waitList.userId}`, gameId)
+      waitList = null
+    } else {
+      //1.2.2 没有玩家在等待 加入waitlist，通知玩家等待
+      waitList = userInfo
+      sendMessage(userId, { type: 'match:wait', data: { message: '等待匹配对手' } })
     }
   }
 

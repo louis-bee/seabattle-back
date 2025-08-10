@@ -23,11 +23,14 @@ export default function useGameMap() {
     while (gameMap.has(gameId)) {
       gameId = randomGameId()
     }
+    const boardMap = new Map()
+    boardMap.set(user1, undefined)
+    boardMap.set(user2, undefined)
     const initData: GameData = {
       status: 'placing',
       shotfrom: undefined,
       address: undefined,
-      boardMap: new Map()
+      boardMap
     }
     gameMap.set(gameId, initData)
     return gameId
@@ -45,16 +48,22 @@ export default function useGameMap() {
   }
 
   function findGame(userId: userId) {
-    for (const gameKey of gameMap.keys()) {
-      for (const userKey of gameMap.get(gameKey)!.boardMap.keys()) {
+    const gameList = gameMap.keys()
+    let gameKey = gameList.next().value
+    while (gameKey) {
+      const userList = getGame(gameKey).boardMap.keys()
+      let userKey = userList.next().value
+      while (userKey) {
         if (userKey === userId) {
           return {
             isExist: true,
-            status: gameMap.get(gameKey)!.status,
+            status: getStatus(gameKey),
             gameId: gameKey
           }
         }
+        userKey = userList.next().value
       }
+      gameKey = gameList.next().value
     }
   }
 
@@ -78,7 +87,7 @@ export default function useGameMap() {
     if (!first || !second) {
       console.error('error', errorMap['获取对方id失败'], '/gameId: ', gameId, '/userId:', userId, '/first:', first, '/second', second);
     }
-    return userId === first ? userList.next().value : first
+    return userId === first ? second : first
   }
 
   function getBoardData(gameId: gameId, userId: userId) {
