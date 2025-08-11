@@ -95,7 +95,7 @@ export default function useGameMap() {
   function getBoardData(gameId: gameId, userId: userId) {
     const boardData = gameMap.get(gameId)?.boardMap.get(userId)
     if (boardData) return boardData
-    else console.error('error', errorMap['获取棋盘失败'], '/gameId: ', gameId, '/userId:', userId);
+    else console.error('info', errorMap['找不到棋盘'], '/gameId: ', gameId, '/userId:', userId);
   }
 
   function checkPlaceStatus(gameId: gameId, userId: userId) {

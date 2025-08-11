@@ -114,7 +114,6 @@ export function updateDead(board: Board, y: number, x: number) {
         board[y - 3][x].status = 'down';
       }
     }
-    return;
   }
 
   // 下
@@ -126,7 +125,6 @@ export function updateDead(board: Board, y: number, x: number) {
         board[y + 3][x].status = 'down';
       }
     }
-    return;
   }
 
   // 左
@@ -138,7 +136,6 @@ export function updateDead(board: Board, y: number, x: number) {
         board[y][x - 3].status = 'down';
       }
     }
-    return;
   }
 
   // 右
@@ -150,6 +147,5 @@ export function updateDead(board: Board, y: number, x: number) {
         board[y][x + 3].status = 'down';
       }
     }
-    return;
   }
 }

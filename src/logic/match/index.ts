@@ -1,5 +1,5 @@
 import type { UserInfo } from "../../type/user";
-import type { ReceiveMessage } from "../../type/message";
+import type { BattleData, ReceiveMessage } from "../../type/message";
 import sendMessage from "../../utils/sendMessage";
 import useGameMap from '../../store/gameMap'
 import { useUserInfo } from "../../store/userInfo";
@@ -31,6 +31,7 @@ export function useMatch(userId: userId) {
       const { gameId, status: gameStatus } = gameRes
       const enemyId = gameMap.getEnemyId(gameId, userId)!
       const enemyInfo = useUserInfo().getUser(enemyId)!
+      console.log('gameID:', gameId, 'gameStatus:', gameStatus);
 
       eventBus.emit(`match-success-${userId}`, gameId)
       sendMessage(enemyId, { type: 'info:reconnect', data: { message: '对方重连' } })
@@ -54,7 +55,7 @@ export function useMatch(userId: userId) {
               },
               board: boardToPlace(myBoardData.board)
             }
-            sendMessage(userId, { type: 'match:reconnect-placed', data: { message: '重连成功，请等待对手摆放', myBoardData, enemyInfo } })
+            sendMessage(userId, { type: 'match:reconnect-placed', data: { message: '重连成功，请等待对手摆放', placeBoardData, enemyInfo } })
           } else {
             // 1.1.1.2.2 对方摆完了 => 通知自己继续摆放
             sendMessage(userId, { type: 'match:reconnect-placing', data: { message: '重连成功，请重新摆放棋盘', enemyInfo } })
@@ -65,22 +66,46 @@ export function useMatch(userId: userId) {
         const myBoard = gameMap.getBoardData(gameId, userId)!
         const enemyBoard = gameMap.getBoardData(gameId, enemyId)!
         const invisibleEnemeyBoard = removeInfo(enemyBoard) //敌方棋盘数据脱敏
-        const boardData = {
+        const battleData: BattleData = {
+          status: 'init',
           myBoard,
           enemyBoard: invisibleEnemeyBoard
         }
         if (gameStatus === 'firing') {
           //1.1.2.1 双方都未开火 => 返回棋盘信息，并通知对方
-          sendMessage(userId, { type: 'match:reconnect-firing', data: { message: '重连成功，继续战斗', enemyInfo, boardData } })
+          sendMessage(userId, {
+            type: 'match:reconnect-firing',
+            data: {
+              message: '重连成功，继续战斗',
+              enemyInfo,
+              battleData
+            }
+          })
         } else {
           //1.1.2.2 有一方开火了 判断是谁开火了
           const shotfrom = gameMap.getGame(gameId).shotfrom!
           if (shotfrom === userId) {
             //1.1.2.2.1 我方已经开火
-            sendMessage(userId, { type: 'match:reconnect-fired', data: { message: '重连成功，等待对方开火', enemyInfo, boardData } })
+            battleData.status = 'fired'
+            sendMessage(userId, {
+              type: 'match:reconnect-fired',
+              data: {
+                message: '重连成功，等待对方开火',
+                enemyInfo,
+                battleData
+              }
+            })
           } else {
             //1.1.2.2.2 对方已经开火
-            sendMessage(userId, { type: 'match:reconnect-firing', data: { message: '重连成功，继续战斗', enemyInfo, boardData } })
+            battleData.status = 'firing'
+            sendMessage(userId, {
+              type: 'match:reconnect-firing',
+              data: {
+                message: '重连成功，继续战斗',
+                enemyInfo,
+                battleData
+              }
+            })
           }
         }
       }

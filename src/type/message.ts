@@ -1,4 +1,5 @@
-import type { Board, Address, userId, gameId } from "./game"
+import type { Board, Address, userId, gameId, BoardData } from "./game"
+import type { ShotRes } from "../logic/battle/fireLogic"
 
 export interface ReceiveMessage {
   type: string
@@ -19,11 +20,24 @@ export interface EndGameData {
   message: 'fair' | 'win' | 'lose'
 }
 
-export interface FireRes {
-  newBoard: Board
+export interface FireResultData {
   message: string
+  myBoardResult: {
+    message: ShotRes
+    boardData: BoardData
+  }
+  enemyBoardResult: {
+    message: ShotRes
+    boardData: BoardData
+  }
 }
 
 export interface FireReq {
   address: Address
+}
+
+export interface BattleData {
+  status: 'init' | 'firing' | 'fired'
+  myBoard: BoardData,
+  enemyBoard: BoardData
 }

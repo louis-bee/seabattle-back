@@ -83,9 +83,10 @@ export function controller() {
         wsMap.deleteWs(enemyId)
         userMap.deleteUser(userInfo.userId)
         userMap.deleteUser(enemyId)
+      } else {
+        // 1.1.2 对手没掉线 => 通知对手
+        sendMessage(enemyId, { type: 'info:close', data: { message: '对手掉线了' } })
       }
-      // 1.1.2 对手没掉线 => 通知对手
-      sendMessage(enemyId, { type: 'info:close', data: { message: '对手掉线了' } })
     } else {
       // 1.2 还在匹配中 => 清除自己的信息
       wsMap.deleteWs(userInfo.userId)

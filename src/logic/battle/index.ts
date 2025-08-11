@@ -1,9 +1,8 @@
 import type { Address, gameId, userId } from "../../type/game";
-import type { FireReq, ReceiveMessage, EndGameData } from "../../type/message";
-import useWsMap from "../../store/wsMap";
+import type { FireReq, ReceiveMessage, EndGameData, FireResultData } from "../../type/message";
 import useGameMap from "../../store/gameMap";
 import sendMessage from "../../utils/sendMessage";
-import { shot } from "./fireLogic";
+import { shot, ShotRes } from "./fireLogic";
 import { removeInfo } from "../../utils/removeInfo";
 
 type GameInstance = ReturnType<typeof createGameInstance>
@@ -13,7 +12,6 @@ const gameCache = new Map<gameId, GameInstance>()
 export function createGameInstance(gameId: gameId) {
 
   const gameMap = useGameMap()
-  const wsMap = useWsMap()
 
   function handleMessage(message: ReceiveMessage, userId: userId) {
     switch (message.type) {
@@ -29,6 +27,7 @@ export function createGameInstance(gameId: gameId) {
   }
 
   function handleFire(data: FireReq, userId: userId) {
+    //TODO：判断棋盘状态
     const address = data.address
     const enemyId = gameMap.getEnemyId(gameId, userId)!
     const gameStatus = gameMap.getStatus(gameId)
@@ -45,31 +44,34 @@ export function createGameInstance(gameId: gameId) {
       //发送炮击结果
       sendMessage(userId, {
         type: 'battle:fire-result',
-        data: {
-          myShotRes: {
+        data: <FireResultData>{
+          message: '双方射击结果',
+          enemyBoardResult: {
             message: myShotResState,
-            newBoard: invisibleEnemyBoardData
+            boardData: invisibleEnemyBoardData
           },
-          enemyShotRes: {
+          myBoardResult: {
             message: enemyShotResState,
-            newBoard: myBoardData
+            boardData: myBoardData
           }
         }
       })
       sendMessage(enemyId, {
         type: 'battle:fire-result',
-        data: {
-          myShotRes: {
+        data: <FireResultData>{
+          message: '双方射击结果',
+          enemyBoardResult: {
             message: enemyShotResState,
-            newBoard: invisibleMyBoardData
+            boardData: invisibleMyBoardData
           },
-          enemyShotRes: {
-            message: myBoardData,
-            newBoard: enemeyBoardData
+          myBoardResult: {
+            message: myShotResState,
+            boardData: enemeyBoardData
           }
         }
       })
-
+      gameMap.resetFireAddress(gameId)
+      //判断是否结束
       const endRes = isEndGame(myBoardData.aliveNum.total, enemeyBoardData.aliveNum.total)
       if (endRes) {
         sendMessage(userId, {
@@ -84,16 +86,17 @@ export function createGameInstance(gameId: gameId) {
             message: endRes.enemeyEnd
           } as EndGameData
         })
+        //清空对局
+        gameMap.deleteGame(gameId)
       }
-      gameMap.resetFireAddress(gameId)
     } else {
-      //1.2 为开炮
+      //1.2 未开炮
       gameMap.setFireAddress({ gameId, userId, address })
     }
 
   }
 
-  function getFireRes(address: Address, gameId: gameId, enemyId: userId) {
+  function getFireRes(address: Address, gameId: gameId, enemyId: userId): ShotRes {
     const { x, y } = address
     const enemeyBoard = gameMap.getBoardData(gameId, enemyId)!
     const shotRes = shot(enemeyBoard, y, x)

@@ -1,6 +1,6 @@
 import type { gameId, PlaceBoard, userId } from "../../type/game";
 import useGameMap from "../../store/gameMap";
-import { ReceiveMessage } from "../../type/message";
+import { BattleData, ReceiveMessage } from "../../type/message";
 import { removeInfo } from "../../utils/removeInfo";
 import sendMessage from "../../utils/sendMessage";
 import { initBoard, placeToBoard } from "./placeLogic";
@@ -59,19 +59,27 @@ function createPlaceInstance(gameId: gameId) {
       const enemyBoard = gameMap.getBoardData(gameId, enemyId)!
       const invisibleEnemyBoard = removeInfo(enemyBoard)
       const invisibleMyBoard = removeInfo(boardData)
-      gameMap.setStatus(gameId, 'fired')
+      gameMap.setStatus(gameId, 'firing')
       sendMessage(userId, {
         type: 'place:finish',
         data: {
           message: '双方摆放完成, 战斗即将开始',
-          enemyBoard: invisibleEnemyBoard
+          battleData: <BattleData>{
+            status: 'init',
+            myBoard: boardData,
+            enemyBoard: invisibleEnemyBoard
+          }
         }
       })
       sendMessage(enemyId, {
         type: 'place:finish',
         data: {
           message: '双方摆放完成, 战斗即将开始',
-          enemyBoard: invisibleMyBoard
+          battleData: <BattleData>{
+            status: 'init',
+            myBoard: enemyBoard,
+            enemyBoard: invisibleMyBoard
+          }
         }
       })
     } else {
